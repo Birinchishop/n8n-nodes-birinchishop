@@ -7,7 +7,7 @@
 				"height": 640,
 				"width": 640
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000001",
+			"id": "53a21dbc-2dee-4d91-841d-701f86eb406a",
 			"name": "Overview",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
@@ -23,7 +23,7 @@
 				"width": 460,
 				"color": 7
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000002",
+			"id": "a9cdc136-57cb-49ab-8255-3a7476ce488b",
 			"name": "Section: schedule and settings",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
@@ -39,7 +39,7 @@
 				"width": 460,
 				"color": 7
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000003",
+			"id": "d65da532-d096-4402-aca5-3b4b08f7da93",
 			"name": "Section: read statistics",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
@@ -55,7 +55,7 @@
 				"width": 480,
 				"color": 7
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000004",
+			"id": "e552d931-e30e-41a8-b549-9e4bac13e597",
 			"name": "Section: build and send",
 			"type": "n8n-nodes-base.stickyNote",
 			"typeVersion": 1,
@@ -75,7 +75,7 @@
 					]
 				}
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000010",
+			"id": "2f22979b-3a35-413c-b7bb-03febda2eb1c",
 			"name": "Every morning at 09:00",
 			"type": "n8n-nodes-base.scheduleTrigger",
 			"typeVersion": 1.2,
@@ -89,31 +89,31 @@
 				"assignments": {
 					"assignments": [
 						{
-							"id": "7e3b5a10-0000-4000-8000-000000000101",
+							"id": "646143c7-bd12-464f-a750-d4b8529f4221",
 							"name": "telegramChatId",
 							"value": "YOUR_TELEGRAM_CHAT_ID",
 							"type": "string"
 						},
 						{
-							"id": "7e3b5a10-0000-4000-8000-000000000102",
+							"id": "5a03e624-3fa6-435a-8fff-2162182dee1e",
 							"name": "windowDays",
 							"value": 30,
 							"type": "number"
 						},
 						{
-							"id": "7e3b5a10-0000-4000-8000-000000000103",
+							"id": "e9b425dd-ab6b-47ba-95a0-123f5eec18b7",
 							"name": "minFinishedOrders",
 							"value": 5,
 							"type": "number"
 						},
 						{
-							"id": "7e3b5a10-0000-4000-8000-000000000104",
+							"id": "669c4472-2c68-4a06-ac76-3664f3dfcd1b",
 							"name": "lowDeliveryRatePercent",
 							"value": 30,
 							"type": "number"
 						},
 						{
-							"id": "7e3b5a10-0000-4000-8000-000000000105",
+							"id": "58e587c9-0501-4ecb-89b9-38718b568fab",
 							"name": "topOffers",
 							"value": 5,
 							"type": "number"
@@ -122,7 +122,7 @@
 				},
 				"options": {}
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000011",
+			"id": "850ab52d-d801-4cfa-9c12-41cbbc1182f3",
 			"name": "Configuration",
 			"type": "n8n-nodes-base.set",
 			"typeVersion": 3.4,
@@ -145,7 +145,7 @@
 					"splitIntoItems": false
 				}
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000012",
+			"id": "565d7b6c-a40e-49ee-87b4-7349f4454814",
 			"name": "Get yesterday totals",
 			"type": "n8n-nodes-birinchishop.birinchishop",
 			"typeVersion": 1,
@@ -174,7 +174,7 @@
 					"splitIntoItems": false
 				}
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000013",
+			"id": "041432e8-651c-4cb4-8315-1d0b751033df",
 			"name": "Get offer stats for the period",
 			"type": "n8n-nodes-birinchishop.birinchishop",
 			"typeVersion": 1,
@@ -194,7 +194,7 @@
 			"parameters": {
 				"jsCode": "// Builds one Telegram message (HTML) from the two statistics responses.\nconst cfg = $('Configuration').first().json;\nconst day = $('Get yesterday totals').first().json;\nconst win = $input.first().json;\n\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst money = (n) => Math.round(Number(n) || 0).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ') + ' UZS';\n\n// With \"On Error: Continue\", a failed Birinchishop call returns an item with an \"error\" field.\nconst failed = [day, win].find((r) => r && r.error);\nif (failed) {\n  return [{ json: { kind: 'failed', text: '<b>Birinchishop daily report failed</b>\\n' + esc(failed.error)\n    + '\\nCheck the Birinchishop API credential and its scopes (account:read, stats:read).' } }];\n}\nconst dt = day.totals || {};\nconst wt = win.totals || {};\n\n// An order is \"finished\" once it is delivered or rejected. Orders still in progress\n// are left out, so new orders do not pull the delivery rate down.\nconst offers = (win.rows || []).map((r) => {\n  const finished = (r.delivered || 0) + (r.rejected || 0);\n  return {\n    name: r.offer_name || 'Offer #' + r.offer_id,\n    orders: r.orders || 0,\n    delivered: r.delivered || 0,\n    finished,\n    rate: finished ? Math.round((r.delivered / finished) * 100) : null,\n    earned: r.earned || 0,\n  };\n});\n\nconst top = offers\n  .filter((o) => o.earned > 0)\n  .sort((a, b) => b.earned - a.earned)\n  .slice(0, Number(cfg.topOffers) || 5);\nconst weak = offers\n  .filter((o) => o.finished >= Number(cfg.minFinishedOrders) && o.rate < Number(cfg.lowDeliveryRatePercent))\n  .sort((a, b) => a.rate - b.rate);\n\nif (!(wt.orders > 0)) {\n  return [{ json: { kind: 'empty', text: 'Birinchishop daily report: no orders in the last ' + cfg.windowDays\n    + ' days, so there is nothing to report yet.' } }];\n}\n\nconst lines = [];\nlines.push('<b>Birinchishop daily report</b> · ' + esc(day.date_to));\nlines.push('');\nlines.push('<b>Yesterday:</b> ' + (dt.orders || 0) + ' orders, ' + (dt.approved || 0) + ' approved'\n  + (dt.clicks != null ? ', ' + dt.clicks + (dt.clicks === 1 ? ' click' : ' clicks') : ''));\nlines.push('<b>Last ' + cfg.windowDays + ' days:</b> ' + (wt.orders || 0) + ' orders, ' + (wt.delivered || 0)\n  + ' delivered, earned ' + money(wt.earned) + ', in progress ' + money(wt.potential_earnings));\n\nif (top.length) {\n  lines.push('');\n  lines.push('<b>Top offers by earnings</b>');\n  top.forEach((o, i) => lines.push((i + 1) + '. ' + esc(o.name) + ' — ' + o.delivered + ' of ' + o.finished\n    + ' finished delivered' + (o.rate != null ? ' (' + o.rate + '%)' : '') + ', ' + money(o.earned)));\n}\nif (weak.length) {\n  lines.push('');\n  lines.push('<b>Low delivery rate</b> (below ' + cfg.lowDeliveryRatePercent + '%, at least '\n    + cfg.minFinishedOrders + ' finished orders)');\n  weak.slice(0, 10).forEach((o) => lines.push('• ' + esc(o.name) + ' — ' + o.delivered + ' of ' + o.finished\n    + ' delivered (' + o.rate + '%)'));\n  if (weak.length > 10) lines.push('…and ' + (weak.length - 10) + ' more');\n}\n\nreturn [{ json: {\n  kind: 'report',\n  text: lines.join('\\n').slice(0, 4000),\n  lowDeliveryOffers: weak.length,\n} }];"
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000014",
+			"id": "9b9fc31d-c9ef-4e07-98cb-1f5354dbef68",
 			"name": "Build report text",
 			"type": "n8n-nodes-base.code",
 			"typeVersion": 2,
@@ -212,7 +212,7 @@
 					"parse_mode": "HTML"
 				}
 			},
-			"id": "7e3b5a10-0000-4000-8000-000000000016",
+			"id": "d8f49465-c611-49e8-badd-b903be56b10b",
 			"name": "Send report to Telegram",
 			"type": "n8n-nodes-base.telegram",
 			"typeVersion": 1.2,
@@ -226,7 +226,7 @@
 					"name": "Telegram Bot"
 				}
 			},
-			"webhookId": "7e3b5a10-0000-4000-8000-000000000916"
+			"webhookId": "4875029c-6392-4da7-b0b3-91d154cd9f23"
 		}
 	],
 	"connections": {
