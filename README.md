@@ -171,6 +171,12 @@ Import from `examples/` (**Workflows → Import from File**), then select your c
   (status group *Sale*) → Telegram message with the order, payout and click ID.
 - [`examples/daily-stats-report.json`](examples/daily-stats-report.json) — every day at 9:00, yesterday's statistics by
   offer → offers with a delivery rate under 10%.
+- [`examples/daily-report-to-telegram.json`](examples/daily-report-to-telegram.json) — every morning one Telegram
+  message: yesterday's orders, the last 30 days, top offers by earnings and offers with a low delivery rate
+  (counted on finished orders only). Sends a short note when there are no orders and the error text when an API call
+  fails. Sticky notes on the canvas explain the setup. Tested with n8n 2.48 and node version 0.1.3.
+
+  ![Daily report workflow](examples/daily-report-to-telegram.png)
 
 ## Errors
 
